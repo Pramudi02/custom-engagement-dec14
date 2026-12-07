@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import VelvetHomecoming from "@/components/templates/VelvetHomecoming";
 import { normalizeGuestName } from "@/components/templates/GuestPersonalization";
@@ -45,19 +45,28 @@ function GoldParticlesCanvas({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number | null>(null);
 
-  const draw = useCallback(() => {
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
+    if (!active) {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
     const colors = ["#dcae63", "#e8c97a", "#f0d896", "#c99a48", "#b8852e"];
+    const setCanvasSize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    setCanvasSize();
 
     const particles = Array.from({ length: 35 }, () => ({
-      x: Math.random() * W,
-      y: H + Math.random() * H * 0.3,
+      x: Math.random() * canvas.width,
+      y: canvas.height + Math.random() * canvas.height * 0.3,
       size: 2 + Math.random() * 5,
       speedX: -0.4 + Math.random() * 0.8,
       speedY: -(0.6 + Math.random() * 1.2),
@@ -65,15 +74,28 @@ function GoldParticlesCanvas({ active }: { active: boolean }) {
       color: colors[Math.floor(Math.random() * colors.length)],
     }));
 
-    function tick() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, W, H);
+    const handleResize = () => {
+      setCanvasSize();
+      for (const p of particles) {
+        if (p.x > canvas.width) p.x = Math.random() * canvas.width;
+        if (p.y > canvas.height + canvas.height * 0.3) {
+          p.y = canvas.height + Math.random() * canvas.height * 0.3;
+        }
+      }
+    };
+
+    const tick = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
       for (const p of particles) {
         p.x += p.speedX;
         p.y += p.speedY;
-        if (p.y < -20) {
-          p.y = H + 10;
-          p.x = Math.random() * W;
+        if (p.y < -20 || p.x < -20 || p.x > w + 20) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
         }
         ctx.save();
         ctx.globalAlpha = p.alpha;
@@ -86,38 +108,16 @@ function GoldParticlesCanvas({ active }: { active: boolean }) {
         ctx.restore();
       }
       rafRef.current = requestAnimationFrame(tick);
-    }
-
-    tick();
-  }, []);
-
-  useEffect(() => {
-    if (!active) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        ctx?.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      return;
-    }
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
     };
-    resize();
-    window.addEventListener("resize", resize);
-    draw();
+
+    window.addEventListener("resize", handleResize);
+    tick();
 
     return () => {
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", handleResize);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [active, draw]);
+  }, [active]);
 
   return (
     <canvas
@@ -126,6 +126,8 @@ function GoldParticlesCanvas({ active }: { active: boolean }) {
       style={{
         position: "fixed",
         inset: 0,
+        width: "100%",
+        height: "100%",
         zIndex: 30,
         pointerEvents: "none",
         opacity: active ? 1 : 0,
