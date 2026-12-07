@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --background: #1C0509;
+  --foreground: #f5dfc3;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: #1C0509;
+  color: #f5dfc3;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Opening Gate */
+.opening-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.7s ease 1.2s, visibility 0s linear 1.9s;
+}
+
+.opening-gate--opened {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Butterfly micro-animations */
+@keyframes butterfly-hover {
+  0%, 100% { transform: translateY(0) rotate(-12deg); }
+  50% { transform: translateY(-7px) translateX(3px) rotate(-8deg); }
+}
+
+@keyframes butterfly-wing-left {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.18); }
+}
+
+@keyframes butterfly-wing-right {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.18); }
+}
+
+.animate-butterfly {
+  animation: butterfly-hover 4s ease-in-out infinite;
+  transform-origin: center;
+  display: inline-block;
+}
+
+.animate-butterfly-left-wing {
+  animation: butterfly-wing-left 0.5s ease-in-out infinite;
+  transform-origin: 12px 12px;
+}
+
+.animate-butterfly-right-wing {
+  animation: butterfly-wing-right 0.5s ease-in-out infinite;
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-gate,
+  .opening-gate *,
+  .animate-butterfly,
+  .animate-butterfly-left-wing,
+  .animate-butterfly-right-wing {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
