@@ -7,24 +7,23 @@ const isEngagement = ROYAL_HOMECOMING_CONFIG.occasion === "engagement";
 const eventLabel = ROYAL_HOMECOMING_CONFIG.events[0]?.title || (isEngagement ? "Engagement Ceremony" : "Wedding Ceremony");
 const title = `${partnerOne} & ${partnerTwo} — ${eventLabel} Invitation`;
 const description = `You are warmly invited to the ${eventLabel} of ${partnerOne} & ${partnerTwo} on ${ROYAL_HOMECOMING_CONFIG.timeLabel}${ROYAL_HOMECOMING_CONFIG.venue ? ` at ${ROYAL_HOMECOMING_CONFIG.venue}` : ""}.`;
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined) ||
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+const siteUrl = "https://kodexlk-invitations-dec14.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
   description,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
+    url: siteUrl,
     title,
     description,
     images: [
       {
-        url: "/velvet-homecoming/opening-view.webp",
+        url: "/velvet-homecoming/seo.webp",
         alt: title,
       },
     ],
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/velvet-homecoming/opening-view.webp"],
+    images: ["/velvet-homecoming/seo.webp"],
   },
   icons: {
     icon: [
